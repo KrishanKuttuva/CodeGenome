@@ -1,13 +1,28 @@
 
+import os
 import re
 import httpx
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
 
 class GitHubService:
 
     API_URL = "https://api.github.com"
 
+    HEADERS = {
+        "Accept": "application/vnd.github+json",
+    }
+
+    if GITHUB_TOKEN:
+        HEADERS["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+
     def parse_repository_url(self, url: str):
+
         pattern = r"github\.com/([^/]+)/([^/]+)"
 
         match = re.search(pattern, url)
@@ -26,7 +41,8 @@ class GitHubService:
 
         async with httpx.AsyncClient(
             timeout=30,
-            follow_redirects=True
+            follow_redirects=True,
+            headers=self.HEADERS,
         ) as client:
 
             response = await client.get(
@@ -51,12 +67,16 @@ class GitHubService:
             }
 
     async def get_repository_tree(
-        self, owner: str, repo: str, branch: str
+        self,
+        owner: str,
+        repo: str,
+        branch: str
     ):
 
         async with httpx.AsyncClient(
             timeout=30,
-            follow_redirects=True
+            follow_redirects=True,
+            headers=self.HEADERS,
         ) as client:
 
             response = await client.get(
